@@ -4,7 +4,7 @@ Code to reproduce the simulations and real-data analyses for the IRA manuscript,
 `csmGmm` to replication analysis across ILCCO, UK Biobank (UKB), and the Million Veteran Program (MVP)
 for overall lung cancer, adenocarcinoma (LUAD), and squamous cell carcinoma (LUSC).
 
-> **Citation:** _TODO: add manuscript citation / DOI._
+
 
 ## Repository layout
 
@@ -67,9 +67,4 @@ R ≥ 4.4. Packages: `csmGmm`, `repfdr`, `locfdr`, `ks`, `susieR`, `SeqArray`, `
 
 ## Data availability
 Summary statistics and genotypes are not distributed with this repository.
-- **ILCCO**: _TODO: access link / dbGaP accession_
-- **MVP**: _TODO: dbGaP accession_
-- **UK Biobank**: available to approved researchers via <https://www.ukbiobank.ac.uk/> (Application _TODO_)
 
-## License
-_TODO_
