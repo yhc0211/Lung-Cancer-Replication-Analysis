@@ -1,114 +1,75 @@
-# Introduction
+# Interpretable Replication Analysis (IRA) of lung cancer GWAS
 
-Code to produce a model-based replication analysis for lung cancer GWAS summary statistics.
+Code to reproduce the simulations and real-data analyses for the IRA manuscript, which applies
+`csmGmm` to replication analysis across ILCCO, UK Biobank (UKB), and the Million Veteran Program (MVP)
+for overall lung cancer, adenocarcinoma (LUAD), and squamous cell carcinoma (LUSC).
 
+> **Citation:** _TODO: add manuscript citation / DOI._
 
-# Code Documentation
+## Repository layout
 
-This folder contains the analysis code for the lung cancer replication analysis project.
-
-The code is organized into two main components:
-
-1. `Simulation/`: simulation studies comparing the proposed replication method with competing approaches.
-2. `Real data/`: real lung cancer GWAS analyses, including two-cohort and three-cohort replication analyses, `repfdr` and kernel method comparisons, incongruity checks, PRS analyses, and FAVOR annotation analyses.
-
----
-
-## Folder Structure
-
-```text
-code/
-├── Simulation/
-│   ├── plot_simulation.R
-│   ├── sim_three.R
-│   ├── sim_three.lsf
-│   ├── sim_two.R
-│   └── sim_two.lsf
-│
-└── Real data/
-    ├── FAVOR/
-    │   ├── Plot_FAVOR_LUSC_revised.R
-    │   └── Plot_FAVOR_Overall_revised.R
-    │
-    ├── PRS/
-    │   ├── PGS_run_prsice_three.sh
-    │   ├── PGS_run_prsice_two.sh
-    │   ├── PRS_revised_three.R
-    │   ├── PRS_revised_three.lsf
-    │   ├── PRS_revised_two.R
-    │   └── PRS_revised_two.lsf
-    │
-    ├── three cohort/
-    │   ├── plot_three_rep.R
-    │   ├── three_incon_adeno_scc.R
-    │   ├── three_incon_adeno_scc.lsf
-    │   ├── three_incon_overall.R
-    │   ├── three_incon_overall.lsf
-    │   ├── three_rep_adeno.R
-    │   ├── three_rep_adeno.lsf
-    │   ├── three_rep_overall.R
-    │   ├── three_rep_overall.lsf
-    │   ├── three_rep_scc.R
-    │   ├── three_rep_scc.lsf
-    │   ├── three_repfdr_adeno.R
-    │   ├── three_repfdr_adeno.lsf
-    │   ├── three_repfdr_overall.R
-    │   ├── three_repfdr_overall.lsf
-    │   ├── three_repfdr_scc.R
-    │   └── three_repfdr_scc.lsf
-    │
-    └── two cohort/
-        ├── plot_two_rep.R
-        ├── plot_two_rep.lsf
-        ├── two_incon_overall.R
-        ├── two_incon_overall.lsf
-        ├── two_rep_adeno.R
-        ├── two_rep_adeno.lsf
-        ├── two_rep_overall.R
-        ├── two_rep_overall.lsf
-        ├── two_rep_scc.R
-        ├── two_rep_scc.lsf
-        ├── two_repfdr_adeno.R
-        ├── two_repfdr_adeno.lsf
-        ├── two_repfdr_overall.R
-        ├── two_repfdr_overall.lsf
-        ├── two_repfdr_scc.R
-        └── two_repfdr_scc.lsf
 ```
-## Analysis Workflow
+.
+├── config.R          # local paths for UKB individual-level data (PRS, SuSiE)
+├── SupportingCode/   # helper functions; every script sources all *.R files here
+├── Data/             # GWAS summary statistics (not included; see Data availability)
+├── simulation/       # simulation studies
+├── real_data/        # real-data analyses, numbered in run order
+├── prs/              # polygenic risk score evaluation in UKB
+└── finemapping/      # SuSiE-RSS fine-mapping at chr15q25
+```
 
-- **Run simulation studies**
-  - `Simulation/sim_two.R`: runs the two-cohort simulation study.
-  - `Simulation/sim_three.R`: runs the three-cohort simulation study.
+All scripts use [`here`](https://here.r-lib.org/) and must be run **from the repository root**.
+Results are written to `output/` and tables to `Fig_Tab/` (both git-ignored).
+LSF job scripts (`*.lsf`) are provided for array jobs; submit from the repository root, e.g.
+`mkdir -p errDir && bsub < simulation/sim_two_cohort.lsf`.
 
-- **Summarize simulation results**
-  - `Simulation/plot_simulation.R`: aggregates simulation outputs and generates simulation summary figures/tables.
+Naming: `two_cohort` = ILCCO + MVP (or other cohort pairs, indexed by `aID`); `three_cohort` = ILCCO + UKB + MVP.
+Subtypes: `overall` = overall lung cancer, `luad` = adenocarcinoma, `lusc` = squamous cell carcinoma.
 
-- **Run two-cohort real-data replication analyses**
-  - `Real data/two cohort/two_rep_overall.R`: overall lung cancer analysis.
-  - `Real data/two cohort/two_rep_adeno.R`: lung adenocarcinoma analysis.
-  - `Real data/two cohort/two_rep_scc.R`: lung squamous cell carcinoma analysis.
+## Workflow
 
-- **Run three-cohort real-data replication analyses**
-  - `Real data/three cohort/three_rep_overall.R`: overall lung cancer analysis.
-  - `Real data/three cohort/three_rep_adeno.R`: lung adenocarcinoma analysis.
-  - `Real data/three cohort/three_rep_scc.R`: lung squamous cell carcinoma analysis.
+### Simulations (`simulation/`)
+| Script | Purpose |
+|---|---|
+| `sim_two_cohort.R` (+ `.lsf`) | Two-cohort simulation: threshold methods, IRA, meta-analysis, meta-analysis + BH, repfdr (1,500-job array) |
+| `sim_three_cohort.R` (+ `.lsf`) | Three-cohort simulation |
 
-- **Run comparison analyses using `repfdr`**
-  - `two_repfdr_*.R`: applies `repfdr` & kernel method in the two-cohort setting.
-  - `three_repfdr_*.R`: applies `repfdr` & kernel method in the three-cohort setting.
+### Real data (`real_data/`)
+Input: `Data/lc_{overall,adeno,scc}_three.txt`. Run in numeric order.
+| Step | Scripts | Purpose |
+|---|---|---|
+| 01 | `01_ira_{two,three}_cohort_{overall,luad,lusc}.R` | IRA (csmGmm) replication analysis |
+| 02 | `02_kernel_repfdr_{two,three}_cohort_{overall,luad,lusc}.R` | Kernel and repfdr comparator methods |
+| 03 | `03_incongruous_*.R` | Incongruous rankings between z-score and lfdr (needs 01, 02) |
+| 04 | `04_incongruous_examples_{two,three}_cohort.R` | Tables of extreme incongruous examples (needs 02) |
+| 05 | `05_summary_{two,three}_cohort.R` | Summary tables of significant SNPs by method (needs 01) |
 
-- **Check incongruous SNP ranking patterns**
-  - `two_incon_overall.R`: checks incongruity in the two-cohort overall lung cancer analysis.
-  - `three_incon_overall.R`: checks incongruity in the three-cohort overall lung cancer analysis.
-  - `three_incon_adeno_scc.R`: checks incongruity in subtype-specific three-cohort analyses.
+### Polygenic risk scores (`prs/`)
+Requires UKB individual-level genotypes and [PRSice-2](https://choishingwan.github.io/PRSice/).
+Set paths in `config.R`, and export `PGS_DIR` and `PRSICE_DIR` for the shell scripts.
+| Script | Purpose |
+|---|---|
+| `prs_two_cohort.R` → `run_prsice_two_cohort.sh` | Two-cohort PRS (GWAS-significant vs meta-analysis vs IRA SNP sets): build SNP sets and PLINK files, run PRSice per chromosome, then evaluate AUC / decile ORs |
+| `prs_three_cohort.R` → `run_prsice_three_cohort.sh` | Three-cohort PRS. Run with `STAGE <- "A"`, then the PRSice script, then `STAGE <- "C"` |
 
-- **Generate final real-data figures and tables**
-  - `plot_two_rep.R`: generates two-cohort real-data result summaries.
-  - `plot_three_rep.R`: generates three-cohort real-data result summaries.
+### Fine-mapping (`finemapping/`)
+| Script | Purpose |
+|---|---|
+| `01_susie_chr15q25.R` (+ `.lsf`) | SuSiE-RSS at chr15q25 (CHRNA3/CHRNA5/CHRNB4) on meta-analysis and per-cohort z-scores, UKB LD reference |
+| `02_susie_ira_overlap.R` | Compares SuSiE credible sets with the IRA-retained variants (coverage, top-PIP retention, PIP efficiency, missed variants) |
 
-- **Run downstream PRS analysis**
-  - Scripts in `Real data/PRS/` run PRSice and summarize polygenic risk score results.
+## Requirements
+R ≥ 4.4. Packages: `csmGmm`, `repfdr`, `locfdr`, `ks`, `susieR`, `SeqArray`, `pROC`, `manhattan`,
+`data.table`, `dplyr`, `tidyr`, `purrr`, `magrittr`, `ggplot2`, `cowplot`, `ggpubr`, `patchwork`,
+`gridExtra`, `wesanderson`, `scales`, `forcats`, `stringr`, `broom`, `xtable`,
+`mvtnorm`, `bindata`, `MASS`, `here`.
 
-- **Run FAVOR annotation visualization**
-  - Scripts in `Real data/FAVOR/` generate functional annotation plots for selected SNPs.
+## Data availability
+Summary statistics and genotypes are not distributed with this repository.
+- **ILCCO**: _TODO: access link / dbGaP accession_
+- **MVP**: _TODO: dbGaP accession_
+- **UK Biobank**: available to approved researchers via <https://www.ukbiobank.ac.uk/> (Application _TODO_)
+
+## License
+_TODO_

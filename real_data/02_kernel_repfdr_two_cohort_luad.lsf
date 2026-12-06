@@ -1,0 +1,13 @@
+# Submit from the repository root:  mkdir -p errDir && bsub < real_data/02_kernel_repfdr_two_cohort_luad.lsf
+#BSUB -J 02_kernel_repfdr_two_cohort_luad[2]
+#BSUB -W 10:00
+#BSUB -o errDir/02_kernel_repfdr_two_cohort_luad_log%I.out
+#BSUB -e errDir/02_kernel_repfdr_two_cohort_luad_%I.err
+#BSUB -q medium
+#BSUB -n 1
+#BSUB -M 30
+#BSUB -R rusage[mem=30]
+
+# run 1-3
+module load R/4.4.1
+Rscript real_data/02_kernel_repfdr_two_cohort_luad.R $LSB_JOBINDEX 1 >errDir/02_kernel_repfdr_two_cohort_luad_$LSB_JOBINDEX.out

@@ -1,0 +1,13 @@
+# Submit from the repository root:  mkdir -p errDir && bsub < real_data/03_incongruous_two_cohort_overall.lsf
+#BSUB -J 03_incongruous_two_cohort_overall[1-3]
+#BSUB -W 15:00
+#BSUB -o errDir/03_incongruous_two_cohort_overall_log%I.out
+#BSUB -e errDir/03_incongruous_two_cohort_overall_%I.err
+#BSUB -q medium
+#BSUB -n 1
+#BSUB -M 32
+#BSUB -R rusage[mem=32]
+
+# run 1-3
+module load R/4.4.1
+Rscript real_data/03_incongruous_two_cohort_overall.R $LSB_JOBINDEX 1 >errDir/03_incongruous_two_cohort_overall_$LSB_JOBINDEX.out
